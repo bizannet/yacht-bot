@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  yacht-bot:
+    build: .
+    container_name: yacht_bot
+    restart: unless-stopped
+
+    # Монтируем папки: данные сохраняются на хосте
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./media:/app/media  # 🔥 ДОБАВЛЕНО: чтобы бот видел фото и видео
+
+    # Передаём переменные окружения из .env
+    env_file:
+      - .env
+
+    # Сеть (по умолчанию bridge)
+    network_mode: bridge
+
+    # Ресурсы (опционально, ограничение)
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
+
+    # Healthcheck (опционально, для оркестрации)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
